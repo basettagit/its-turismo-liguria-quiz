@@ -1,0 +1,13 @@
+{
+  "name": "its-turismo-liguria-quiz",
+  "version": "1.0.0",
+  "description": "ITS Turismo Liguria Quiz con generazione immagini AI",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "build": "echo 'No build required'"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0"
+  }
+}

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITS Turismo Liguria Quiz - Scopri le bellezze della Liguria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a2463 0%, #1e5f74 50%, #16697a 100%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .wave-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.05' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: bottom;
+    }
+    .answer-btn {
+      transition: all 0.3s ease;
+    }
+    .answer-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    .answer-btn.correct {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      border-color: #34d399 !important;
+    }
+    .answer-btn.wrong {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+      border-color: #f87171 !important;
+      opacity: 0.7;
+    }
+    .score-animate {
+      animation: scorePop 0.5s ease-out;
+    }
+    @keyframes scorePop {
+      0% { transform: scale(0.5); opacity: 0; }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .image生成中 {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body class="text-white wave-pattern">
+  <!-- Header with Score -->
+  <div class="fixed top-0 left-0 right-0 z-50 glass">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🏰</span>
+        <h1 class="font-bold text-lg hidden md:block">ITS Turismo Liguria</h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-sm text-cyan-200">
+          Punteggio: <span id="score" class="font-bold text-white text-lg">0</span>
+        </div>
+        <div class="text-sm text-cyan-200">
+          Domanda: <span id="question-num" class="font-bold text-white">1</span>/10
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero / Start Screen -->
+  <div id="start-screen" class="min-h-screen flex items-center justify-center px-4 pt-16">
+    <div class="text-center max-w-2xl">
+      <div class="text-6xl mb-6">🏝️</div>
+      <h1 class="text-4xl md:text-6xl font-bold mb-6">
+        Quiz <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-teal-300">Turismo</span> Liguria
+      </h1>
+      <p class="text-xl text-cyan-100 mb-8 max-w-xl mx-auto">
+        10 domande sulle bellezze naturali, storiche e culinarie della Liguria. 
+        Ogni risposta corretta rivelerà un'immagine AI del luogo!
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button onclick="startQuiz()" class="bg-gradient-to-r from-cyan-500 to-teal-500 text-white font-bold py-4 px-8 rounded-full text-lg hover:scale-105 transition-transform shadow-lg shadow-cyan-500/30">
+          🚀 Inizia Quiz
+        </button>
+      </div>
+      
+      <!-- Stats Preview -->
+      <div class="mt-12 grid grid-cols-3 gap-4 max-w-md mx-auto">
+        <div class="glass rounded-xl p-4">
+          <div class="text-2xl mb-1">🏰</div>
+          <div class="text-xs text-cyan-200">Borghi</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="text-2xl mb-1">🍋</div>
+          <div class="text-xs text-cyan-200">Cucina</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <div class="text-2xl mb-1">⚓</div>
+          <div class="text-xs text-cyan-200">Mare</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quiz-screen" class="hidden min-h-screen flex items-center justify-center px-4 pt-20 pb-8">
+    <div class="max-w-2xl w-full">
+      <!-- Question Card -->
+      <div class="glass rounded-2xl p-6 md:p-8 mb-6">
+        <div class="flex items-center gap-2 mb-4">
+          <span id="category-icon" class="text-2xl">🏰</span>
+          <span id="category" class="text-sm font-medium text-cyan-200 uppercase tracking-wider">Categoria</span>
+        </div>
+        
+        <h2 id="question" class="text-xl md:text-2xl font-bold mb-8">
+          Domanda...
+        </h2>
+        
+        <div id="answers" class="space-y-3">
+          <!-- Answers will be inserted here -->
+        </div>
+      </div>
+
+      <!-- Result Card (shown after answer) -->
+      <div id="result-card" class="hidden glass rounded-2xl p-6 md:p-8">
+        <div id="correct-answer" class="hidden">
+          <div class="text-center mb-6">
+            <div class="text-5xl mb-4">✅</div>
+            <h3 class="text-2xl font-bold text-green-300">Corretto!</h3>
+            <p id="explanation" class="text-cyan-100 mt-2"></p>
+          </div>
+          
+          <!-- AI Generated Image -->
+          <div class="mb-6">
+            <p class="text-sm text-cyan-200 mb-3 flex items-center gap-2">
+              <span>✨</span> Immagine AI del luogo
+            </p>
+            <div id="ai-image-container" class="relative rounded-xl overflow-hidden bg-black/30">
+              <img id="ai-image" src="" alt="Luogo turistico" class="w-full h-64 object-cover">
+              <div id="image-loading" class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center">
+                  <div class="animate-spin text-4xl mb-2">🖼️</div>
+                  <p class="text-sm text-cyan-200">Generazione immagine AI...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <button onclick="nextQuestion()" class="w-full bg-gradient-to-r from-cyan-500 to-teal-500 font-bold py-4 rounded-xl">
+            Prossima Domanda →
+          </button>
+        </div>
+        
+        <div id="wrong-answer" class="hidden">
+          <div class="text-center mb-6">
+            <div class="text-5xl mb-4">❌</div>
+            <h3 class="text-2xl font-bold text-red-300">Sbagliato!</h3>
+            <p class="text-cyan-100 mt-2">La risposta corretta era:</p>
+            <p id="correct-answer-text" class="text-xl font-bold text-white mt-2"></p>
+          </div>
+          <button onclick="nextQuestion()" class="w-full bg-white/10 border border-white/20 font-bold py-4 rounded-xl">
+            Prossima Domanda →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- End Screen -->
+  <div id="end-screen" class="hidden min-h-screen flex items-center justify-center px-4 pt-16">
+    <div class="text-center max-w-2xl">
+      <div class="text-6xl mb-6">🎉</div>
+      <h2 class="text-3xl md:text-4xl font-bold mb-4">Quiz Completato!</h2>
+      
+      <div class="glass rounded-2xl p-8 mb-8">
+        <p class="text-cyan-200 mb-2">Il tuo punteggio finale</p>
+        <p id="final-score" class="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-teal-300">0</p>
+        <p id="score-message" class="text-lg text-cyan-100 mt-4"></p>
+      </div>
+      
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button onclick="restartQuiz()" class="bg-gradient-to-r from-cyan-500 to-teal-500 text-white font-bold py-4 px-8 rounded-full text-lg hover:scale-105 transition-transform shadow-lg shadow-cyan-500/30">
+          🔄 Gioca Ancora
+        </button>
+      </div>
+      
+      <!-- Share Result -->
+      <div class="mt-8">
+        <p class="text-sm text-cyan-300 mb-3">Condividi il tuo risultato</p>
+        <div class="flex justify-center gap-3">
+          <button onclick="shareResult()" class="glass px-6 py-2 rounded-full hover:bg-white/20 transition-colors">
+            📤 Condividi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-6 text-center text-cyan-400 text-sm">
+    <p>© 2026 ITS Turismo Liguria Quiz - Prodotto da ITS TurisMo</p>
+  </footer>
+
+  <script>
+    // Quiz Data - Domande sulla Liguria
+    const quizData = [
+      {
+        category: "Borghi",
+        categoryIcon: "🏰",
+        question: "Quale borgo ligure è famoso per le sue 'creuze' (sentieri ripidi)?",
+        answers: ["Portofino", "Cinque Terre", "Camogli", "Sestri Levante"],
+        correct: 1,
+        explanation: "Le Cinque Terre sono famose per le creuze, sentieri che连接ono i cinque borghi",
+        imagePrompt: "Cinque Terre, Riomaggiore, colorful houses on cliffs by the sea, Liguria Italy, travel destination, stunning coastline, UNESCO site, vibrant buildings, summer morning, photorealistic"
+      },
+      {
+        category: "Storia",
+        categoryIcon: "⛪",
+        question: "Quale città ligure ospita la celebre Cattedrale di San Lorenzo?",
+        answers: ["Savona", "La Spezia", "Genova", "Sanremo"],
+        correct: 2,
+        explanation: "La Cattedrale di San Lorenzo a Genova è un capolavoro dell'architettura gotica",
+        imagePrompt: "Genova Cathedral of San Lorenzo, Gothic cathedral facade, Liguria Italy, historic cathedral, stone architecture, dramatic clouds, travel photography"
+      },
+      {
+        category: "Natura",
+        categoryIcon: "🌿",
+        question: "Il Parco Naturale Regionale di Portovenere include quale isola famosa?",
+        answers: ["Isola del Silenzio", "Palmaria", "Bergeggi", "Gallinara"],
+        correct: 1,
+        explanation: "L'Isola Palmaria si trova nel golfo della Spezia, vicino a Portovenere",
+        imagePrompt: "Isola Palmaria, Palmaria island Liguria, turquoise waters, dramatic cliffs, Porto Venere view, Italian coastline, sunny day, travel destination, photorealistic"
+      },
+      {
+        category: "Cucina",
+        categoryIcon: "🍝",
+        question: "Quale piatto tipico ligure include le 'bresaole'?",
+        answers: ["Pesto alla genovese", "Focaccia", "Farinata", "Corriglio"],
+        correct: 3,
+        explanation: "Il Corriglio è una specialità ligure con bresaola, formaggio e rucola",
+        imagePrompt: "Corriglio ligure dish, bresaola arugula parmesan, Italian appetizer, traditional Ligurian food, elegant plating, restaurant style"
+      },
+      {
+        category: "Mare",
+        categoryIcon: "⚓",
+        question: "Quale porto ligure è uno dei più importanti del Mediterraneo?",
+        answers: ["Porto di Savona", "Porto di Genova", "Porto di La Spezia", "Porto di Sanremo"],
+        correct: 1,
+        explanation: "Il Porto di Genova è il più grande porto commerciale italiano",
+        imagePrompt: "Porto di Genova, Genoa harbor, container ships, Marina, Liguria Italy, aerial view, busy port, Mediterranean, shipping, dramatic sky"
+      },
+      {
+        category: "Borghi",
+        categoryIcon: "🏘️",
+        question: "Quale borgo è chiamato 'La città bianca' per il suo centro storico?",
+        answers: ["Monterosso", "Vernazza", "Bonassola", "Moneglia"],
+        correct: 0,
+        explanation: "Monterosso al Mare ha un centro storico con edifici bianchi",
+        imagePrompt: "Monterosso al Mare, Cinque Terre, white buildings, beach, Liguria Italy, seaside village, summer, colorful umbrellas, travel photography"
+      },
+      {
+        category: "Cultura",
+        categoryIcon: "🎨",
+        question: "Dove si trova il famoso acquario di Genova?",
+        answers: ["Porto Antico", "Corso Italia", "Via Garibaldi", "Castello d'Albertis"],
+        correct: 0,
+        explanation: "L'Acquario di Genova si trova nel Porto Antico, nell'area dell'ex Expo '92",
+        imagePrompt: "Genova Acquarium, Porto Antico, modern architecture, Liguria Italy, aquarium building, waterfront, evening lights, travel destination"
+      },
+      {
+        category: "Natura",
+        categoryIcon: "🦅",
+        question: "Quale sentiero ligure collega Genova a Levanto?",
+        answers: ["Sentiero Azzurro", "Alta Via dei Monti Liguri", "Via del Sale", "Passerella Evangelista"],
+        correct: 1,
+        explanation: "L'Alta Via dei Monti Liguri è un trekking di 440km lungo la dorsale appenninica",
+        imagePrompt: "Alta Via Monti Liguri, mountain trail, Liguria hiking, forest path, Appennines, outdoor adventure, nature photography, sunny day"
+      },
+      {
+        category: "Cucina",
+        categoryIcon: "🍋",
+        question: "La focaccia ligure è riconosciuta come prodotto IGP. Da dove proviene?",
+        answers: ["Genova", "Savona", "Recco", "Chiavari"],
+        correct: 0,
+        explanation: "La Focaccia Genovese ha ottenuto l'IGP, riconoscimento europeo",
+        imagePrompt: "Focaccia Genovese IGP, traditional Ligurian focaccia, olive oil, rosemary, rustic bread, Italian cuisine, food photography, close up"
+      },
+      {
+        category: "Storia",
+        categoryIcon: "🏛️",
+        question: "Quale battaglia navale si svolse presso l'Isola di Capraia nel 1793?",
+        answers: ["Battaglia di Lepanto", "Battaglia di Capraia", "Battaglia di Meloria", "Battaglia di Cagliari"],
+        correct: 1,
+        explanation: "La Battaglia di Capraia vide contrapporsi la flotta francese a quella anglo-portoghese",
+        imagePrompt: "Island of Capraia Liguria, volcanic island, fortress, Mediterranean sea, historic battle site, dramatic coastline, travel destination, sunny day"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    // Shuffle array
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Start Quiz
+    function startQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      document.getElementById('score').textContent = '0';
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('end-screen').classList.add('hidden');
+      showQuestion();
+    }
+
+    // Show Current Question
+    function showQuestion() {
+      answered = false;
+      const q = quizData[currentQuestion];
+      
+      document.getElementById('question-num').textContent = currentQuestion + 1;
+      document.getElementById('category').textContent = q.category;
+      document.getElementById('category-icon').textContent = q.categoryIcon;
+      document.getElementById('question').textContent = q.question;
+      
+      // Hide result card
+      document.getElementById('result-card').classList.add('hidden');
+      document.getElementById('correct-answer').classList.add('hidden');
+      document.getElementById('wrong-answer').classList.add('hidden');
+      
+      // Generate answer buttons
+      const answersDiv = document.getElementById('answers');
+      answersDiv.innerHTML = '';
+      
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn w-full text-left p-4 rounded-xl border-2 border-white/20 bg-white/10 hover:bg-white/20 hover:border-cyan-400 transition-all font-medium';
+        btn.innerHTML = `<span class="inline-block w-8 h-8 bg-white/10 rounded-full text-center leading-8 mr-3">${String.fromCharCode(65 + index)}</span> ${answer}`;
+        btn.onclick = () => selectAnswer(index);
+        answersDiv.appendChild(btn);
+      });
+    }
+
+    // Select Answer
+    async function selectAnswer(index) {
+      if (answered) return;
+      answered = true;
+      
+      const q = quizData[currentQuestion];
+      const buttons = document.querySelectorAll('.answer-btn');
+      
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) {
+          btn.classList.add('correct');
+        } else if (i === index && index !== q.correct) {
+          btn.classList.add('wrong');
+        }
+      });
+      
+      const isCorrect = index === q.correct;
+      
+      if (isCorrect) {
+        score += 10;
+        document.getElementById('score').textContent = score;
+        document.getElementById('score').classList.add('score-animate');
+        setTimeout(() => document.getElementById('score').classList.remove('score-animate'), 500);
+      }
+      
+      // Show result
+      document.getElementById('result-card').classList.remove('hidden');
+      
+      if (isCorrect) {
+        document.getElementById('correct-answer').classList.remove('hidden');
+        document.getElementById('explanation').textContent = q.explanation;
+        
+        // Generate AI image
+        await generateImage(q.imagePrompt);
+      } else {
+        document.getElementById('wrong-answer').classList.remove('hidden');
+        document.getElementById('correct-answer-text').textContent = q.answers[q.correct];
+      }
+    }
+
+    // Generate Image using Nano Banana Pro via API endpoint
+    async function generateImage(prompt) {
+      const imageContainer = document.getElementById('ai-image-container');
+      const loading = document.getElementById('image-loading');
+      const img = document.getElementById('ai-image');
+      
+      loading.classList.remove('hidden');
+      img.src = '';
+      
+      try {
+        // Call the Netlify Function to generate image
+        const response = await fetch('/.netlify/functions/generate-image', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ prompt: prompt })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          img.src = data.imageUrl;
+        } else {
+          // Fallback: use a placeholder from picsum
+          img.src = `https://picsum.photos/seed/${prompt.substring(0,10)}/800/400`;
+        }
+      } catch (error) {
+        console.log('Image generation failed, using placeholder');
+        // Fallback to placeholder
+        img.src = `https://picsum.photos/seed/${prompt.substring(0,10)}/800/400`;
+      }
+      
+      img.onload = () => {
+        loading.classList.add('hidden');
+      };
+      img.onerror = () => {
+        loading.classList.add('hidden');
+        img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect fill="%231e5f74" width="800" height="400"/><text fill="white" font-family="sans-serif" font-size="24" x="50%" y="50%" text-anchor="middle">Immagine non disponibile</text></svg>';
+      };
+    }
+
+    // Next Question
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion >= quizData.length) {
+        showEndScreen();
+      } else {
+        showQuestion();
+      }
+    }
+
+    // End Screen
+    function showEndScreen() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('end-screen').classList.remove('hidden');
+      
+      const finalScore = document.getElementById('final-score');
+      finalScore.textContent = score;
+      finalScore.classList.add('score-animate');
+      
+      let message = '';
+      if (score >= 90) {
+        message = '🌟 Esperto di Liguria! Conosci ogni angolo di questa terra meravigliosa!';
+      } else if (score >= 70) {
+        message = '👏 Ottimo lavoro! La Liguria non ha più segreti per te!';
+      } else if (score >= 50) {
+        message = '👍 Bene! Ma c\'è ancora tanto da scoprire in Liguria!';
+      } else {
+        message = '📚 Studia meglio la Liguria e riprova!';
+      }
+      document.getElementById('score-message').textContent = message;
+    }
+
+    // Restart Quiz
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    // Share Result
+    function shareResult() {
+      const text = `🏝️ Ho ottenuto ${score}/100 punti nel Quiz Turismo Liguria! 🏝️\nRiesci a fare meglio?`;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'ITS Turismo Liguria Quiz',
+          text: text
+        });
+      } else {
+        navigator.clipboard.writeText(text);
+        alert('Risultato copiato negli appunti!');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[build]
+  command = "echo 'Static site - no build required'"
+  publish = "."
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/.netlify/functions/*"
+  status = 200
+  force = true
+
+[functions]
+  directory = "netlify/functions"
